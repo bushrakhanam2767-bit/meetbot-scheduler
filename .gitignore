@@ -32,3 +32,12 @@ build/
 # Local logs and diagnostic output
 *.log
 /frontend/tsc_errors.txt
+
+# Local test artifacts
+*.err
+pw_out.txt
+playwright-report/
+test-results/
+check_db.py
+check_mod.js
+check_pw.js
