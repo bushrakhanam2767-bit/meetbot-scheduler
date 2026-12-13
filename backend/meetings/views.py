@@ -91,7 +91,7 @@ class MeetingViewSet(viewsets.ModelViewSet):
         people=[{"user":{"id":p.user_id,"first_name":p.user.first_name,"email":p.user.email}} for p in meeting.participants.select_related("user")]
         extracted=extractor.extract(notes,people,local_day); created=[]
         with transaction.atomic():
-            meeting.notes=notes; meeting.status="COMPLETED"; meeting.save(update_fields=["notes","status","updated_at"])
+            meeting.notes=notes; meeting.status="COMPLETED" if meeting.end and meeting.end <= timezone.now() else "SCHEDULED"; meeting.save(update_fields=["notes","status","updated_at"])
             for title,assignee,due in extracted:
                 if Task.objects.filter(meeting=meeting,title=title).exists(): continue
                 created.append(Task.objects.create(title=title,assignee_id=assignee or meeting.organizer_id,meeting=meeting,due_date=due))

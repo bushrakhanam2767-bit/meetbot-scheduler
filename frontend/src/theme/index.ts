@@ -18,7 +18,7 @@ export const theme = createTheme({
     error: { main: neonPink },
     text: {
       primary: "#ffffff",
-      secondary: "#a5b4fc",
+      secondary: "#9ca3af",
     },
   },
   typography: {

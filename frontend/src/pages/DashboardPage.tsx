@@ -5,7 +5,6 @@ import { useAppSelector } from "@/hooks";
 import { dashboardApi } from "@/api/dashboard";
 import { meetingsApi } from "@/api/meetings";
 import { tasksApi } from "@/api/tasks";
-import { Orbs3D } from "@/components/orbs/Orbs3D";
 import type { Meeting, Task, DashboardStats } from "@/types";
 
 export const DashboardPage: React.FC = () => {
@@ -15,24 +14,25 @@ export const DashboardPage: React.FC = () => {
   const [tasks, setTasks] = useState<Task[]>([]);
   const [error, setError] = useState("");
 
+  const loadData = async () => {
+    try {
+      const [s, m, t] = await Promise.all([
+        dashboardApi.getStats(),
+        meetingsApi.list({ page_size: 5, status: "SCHEDULED" }),
+        tasksApi.list({ page_size: 5 }),
+      ]);
+      setStats(s);
+      setMeetings(m.results.slice(0, 5));
+      setTasks(t.results);
+      setError("");
+    } catch {
+      setError("Dashboard data load nahi hua. API connection check karke refresh karein.");
+    }
+  };
+
   useEffect(() => {
-    const loadData = async () => {
-      try {
-        const [s, m, t] = await Promise.all([
-          dashboardApi.getStats(),
-          meetingsApi.list({ page_size: 5, status: "SCHEDULED" }),
-          tasksApi.list({ page_size: 5 }),
-        ]);
-        setStats(s);
-        setMeetings(m.results.slice(0, 5));
-        setTasks(t.results);
-        setError("");
-      } catch {
-        setError("Dashboard data load nahi hua. API connection check karke refresh karein.");
-      }
-    };
-    if (isAuthenticated) loadData();
-  }, [isAuthenticated]);
+    loadData();
+  }, []);
 
   if (loading || !isAuthenticated) return <CircularProgress />;
 
@@ -43,11 +43,6 @@ export const DashboardPage: React.FC = () => {
         <Chip size="small" label={user?.role === "MANAGER" ? "Manager" : "Employee"} color="primary" />
       </Typography>
       {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
-
-      {/* Wide 3D scene with glowing orbs (renders its own dark fallback if WebGL fails) */}
-      <div style={{ marginBottom: 6, borderRadius: 24, overflow: "hidden", border: "1px solid rgba(255,255,255,0.06)", boxShadow: "0 24px 64px rgba(0,0,0,0.6)" }}>
-        {stats && <Orbs3D stats={[stats.upcoming_meetings, stats.pending_tasks, stats.accept_rate]} />}
-      </div>
 
       {/* Dark stat cards — always visible, independent of the 3D scene */}
       <Grid container spacing={3} sx={{ mb: 4 }}>
