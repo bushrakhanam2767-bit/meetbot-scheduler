@@ -1,0 +1,34 @@
+# Environment files and local secrets
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+
+# Python environments and generated files
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Node dependencies and build output
+node_modules/
+dist/
+build/
+
+# Local databases
+*.sqlite
+*.sqlite3
+*.db
+
+# Browser-test screenshots and local browser data
+/frontend/artifacts/
+/frontend/src_backup/
+/frontend/*.png
+/chrome-profile/
+
+# Local logs and diagnostic output
+*.log
+/frontend/tsc_errors.txt
