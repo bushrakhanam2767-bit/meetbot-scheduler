@@ -13,12 +13,10 @@ export const DashboardPage: React.FC = () => {
   const [stats, setStats] = useState<DashboardStats | null>(null);
   const [meetings, setMeetings] = useState<Meeting[]>([]);
   const [tasks, setTasks] = useState<Task[]>([]);
-  const [loadingData, setLoadingData] = useState(false);
   const [error, setError] = useState("");
 
   useEffect(() => {
     const loadData = async () => {
-      setLoadingData(true);
       try {
         const [s, m, t] = await Promise.all([
           dashboardApi.getStats(),
@@ -31,8 +29,6 @@ export const DashboardPage: React.FC = () => {
         setError("");
       } catch {
         setError("Dashboard data load nahi hua. API connection check karke refresh karein.");
-      } finally {
-        setLoadingData(false);
       }
     };
     if (isAuthenticated) loadData();
@@ -48,98 +44,93 @@ export const DashboardPage: React.FC = () => {
       </Typography>
       {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
 
-      {loadingData ? (
-        <CircularProgress sx={{ mx: "auto", my: 4 }} />
-      ) : (
-        <>
-          <Grid container spacing={3}>
-            <Grid item xs={12} md={4}>
-              <Card sx={{ p: 3, height: "100%" }}>
-                <CardContent>
-                  <Typography variant="body2" color="text.secondary" component="p">Upcoming Meetings</Typography>
-                  <Typography variant="h4" component="p">{stats?.upcoming_meetings ?? 0}</Typography>
-                </CardContent>
-              </Card>
-            </Grid>
-            <Grid item xs={12} md={4}>
-              <Card sx={{ p: 3, height: "100%" }}>
-                <CardContent>
-                  <Typography variant="body2" color="text.secondary" component="p">Pending Tasks</Typography>
-                  <Typography variant="h4" component="p">{stats?.pending_tasks ?? 0}</Typography>
-                </CardContent>
-              </Card>
-            </Grid>
-            <Grid item xs={12} md={4}>
-              <Card sx={{ p: 3, height: "100%" }}>
-                <CardContent>
-                  <Typography variant="body2" color="text.secondary" component="p">Accept Rate</Typography>
-                  <Typography variant="h4" component="p">{stats?.accept_rate ?? 0}%</Typography>
-                </CardContent>
-              </Card>
-            </Grid>
-          </Grid>
+      {/* Wide 3D scene with glowing orbs (renders its own dark fallback if WebGL fails) */}
+      <div style={{ marginBottom: 6, borderRadius: 24, overflow: "hidden", border: "1px solid rgba(255,255,255,0.06)", boxShadow: "0 24px 64px rgba(0,0,0,0.6)" }}>
+        {stats && <Orbs3D stats={[stats.upcoming_meetings, stats.pending_tasks, stats.accept_rate]} />}
+      </div>
 
-          {stats && <Grid container spacing={3} sx={{ mt: 2 }}>
-            <Grid item xs={12}>
-              <Orbs3D stats={[stats.upcoming_meetings, stats.pending_tasks, stats.accept_rate]} />
-            </Grid>
-          </Grid>}
+      {/* Dark stat cards — always visible, independent of the 3D scene */}
+      <Grid container spacing={3} sx={{ mb: 4 }}>
+        <Grid item xs={12} md={4}>
+          <Card sx={{ p: 3, height: "100%" }}>
+            <CardContent>
+              <Typography variant="body2" color="text.secondary" component="p">Upcoming Meetings</Typography>
+              <Typography variant="h4" component="p">{stats?.upcoming_meetings ?? 0}</Typography>
+            </CardContent>
+          </Card>
+        </Grid>
+        <Grid item xs={12} md={4}>
+          <Card sx={{ p: 3, height: "100%" }}>
+            <CardContent>
+              <Typography variant="body2" color="text.secondary" component="p">Pending Tasks</Typography>
+              <Typography variant="h4" component="p">{stats?.pending_tasks ?? 0}</Typography>
+            </CardContent>
+          </Card>
+        </Grid>
+        <Grid item xs={12} md={4}>
+          <Card sx={{ p: 3, height: "100%" }}>
+            <CardContent>
+              <Typography variant="body2" color="text.secondary" component="p">Accept Rate</Typography>
+              <Typography variant="h4" component="p">{stats?.accept_rate ?? 0}%</Typography>
+            </CardContent>
+          </Card>
+        </Grid>
+      </Grid>
 
-          <Grid container spacing={3} sx={{ mt: 4 }}>
-            <Grid item xs={12} md={6}>
-              <Card sx={{ p: 2, height: "100%" }}>
-                <CardContent>
-                  <Typography variant="h6" component="h3" sx={{ mb: 2 }}>Upcoming Meetings</Typography>
-                  {meetings.length === 0 ? (
-                    <Typography color="text.secondary">No upcoming meetings.</Typography>
-                  ) : (
-                    <Grid container spacing={1}>
-                      {meetings.map((m) => (
-                        <Grid item xs={12} key={m.id}>
-                          <Paper sx={{ p: 1.5, border: 1, borderColor: "divider" }}>
-                            <Typography variant="body2" fontWeight="bold" component="p">
-                              {m.title}
-                            </Typography>
-                            <Typography variant="caption" color="text.secondary">
-                              {new Date(m.start || m.range_start).toLocaleDateString()} · {m.duration_minutes} min
-                            </Typography>
-                            <Chip size="small" label={m.status} color="primary" />
-                            <Button component={Link} size="small" to={`/meetings/${m.id}`}>Details</Button>
-                          </Paper>
-                        </Grid>
-                      ))}
+      {/* Upcoming meetings and pending tasks lists — always visible */}
+      <Grid container spacing={3} sx={{ mb: 4 }}>
+        <Grid item xs={12} md={6}>
+          <Card sx={{ p: 2, height: "100%" }}>
+            <CardContent>
+              <Typography variant="h6" component="h3" sx={{ mb: 2 }}>Upcoming Meetings</Typography>
+              {meetings.length === 0 ? (
+                <Typography color="text.secondary">No upcoming meetings.</Typography>
+              ) : (
+                <Grid container spacing={1}>
+                  {meetings.map((m) => (
+                    <Grid item xs={12} key={m.id}>
+                      <Paper sx={{ p: 1.5, border: 1, borderColor: "divider" }}>
+                        <Typography variant="body2" fontWeight="bold" component="p">
+                          {m.title}
+                        </Typography>
+                        <Typography variant="caption" color="text.secondary">
+                          {new Date(m.start || m.range_start).toLocaleDateString()} · {m.duration_minutes} min
+                        </Typography>
+                        <Chip size="small" label={m.status} color="primary" />
+                        <Button component={Link} size="small" to={`/meetings/${m.id}`}>Details</Button>
+                      </Paper>
                     </Grid>
-                  )}
-                </CardContent>
-              </Card>
-            </Grid>
-            <Grid item xs={12} md={6}>
-              <Card sx={{ p: 2, height: "100%" }}>
-                <CardContent>
-                  <Typography variant="h6" component="h3" sx={{ mb: 2 }}>Your Tasks</Typography>
-                  {tasks.length === 0 ? (
-                    <Typography color="text.secondary">No tasks assigned.</Typography>
-                  ) : (
-                    <Grid container spacing={1}>
-                      {tasks.map((t) => (
-                        <Grid item xs={12} key={t.id}>
-                          <Paper sx={{ p: 1.5, border: 1, borderColor: "divider" }}>
-                            <Typography variant="body2" component="p">{t.title}</Typography>
-                            <Typography variant="caption" color="text.secondary">
-                              {t.status} · {t.due_date || "No due date"}
-                            </Typography>
-                            <Chip size="small" label={t.status} color={t.status === "DONE" ? "success" : "warning"} />
-                          </Paper>
-                        </Grid>
-                      ))}
+                  ))}
+                </Grid>
+              )}
+            </CardContent>
+          </Card>
+        </Grid>
+        <Grid item xs={12} md={6}>
+          <Card sx={{ p: 2, height: "100%" }}>
+            <CardContent>
+              <Typography variant="h6" component="h3" sx={{ mb: 2 }}>Your Tasks</Typography>
+              {tasks.length === 0 ? (
+                <Typography color="text.secondary">No tasks assigned.</Typography>
+              ) : (
+                <Grid container spacing={1}>
+                  {tasks.map((t) => (
+                    <Grid item xs={12} key={t.id}>
+                      <Paper sx={{ p: 1.5, border: 1, borderColor: "divider" }}>
+                        <Typography variant="body2" component="p">{t.title}</Typography>
+                        <Typography variant="caption" color="text.secondary">
+                          {t.status} · {t.due_date || "No due date"}
+                        </Typography>
+                        <Chip size="small" label={t.status} color={t.status === "DONE" ? "success" : "warning"} />
+                      </Paper>
                     </Grid>
-                  )}
-                </CardContent>
-              </Card>
-            </Grid>
-          </Grid>
-        </>
-      )}
+                  ))}
+                </Grid>
+              )}
+            </CardContent>
+          </Card>
+        </Grid>
+      </Grid>
     </Container>
   );
 };
